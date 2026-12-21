@@ -89,6 +89,96 @@ const MEAL_INFO={
  cs:`<div class="lunch-overview"><section class="lunch-intro-card"><p>Pro ISDO 2027 spolupracujeme s <strong>Boulangerie Chabloz-Roten</strong> pro sendviče a <strong>The Meal</strong> pro teplá jídla.</p><p>Obě menu obsahují 1 hlavní jídlo, 1 nápoj, chipsy, čokoládu a ovoce.</p></section><div class="lunch-offers-grid"><section class="lunch-offer"><div class="lunch-offer-head"><div><span class="lunch-partner">Boulangerie Chabloz-Roten</span><h3>Sendvičové menu</h3></div><span class="lunch-price">CHF 10.–</span></div></section><section class="lunch-offer lunch-offer-hot"><div class="lunch-offer-head"><div><span class="lunch-partner">The Meal</span><h3>Teplé jídlo</h3></div><span class="lunch-price">CHF 15.–</span></div><p><strong>Pět teplých jídel:</strong> 2 kuřecí, 1 vepřové, 1 rybí a 1 vegetariánské.</p><p><strong>Stejných pět jídel bude k dispozici celý víkend.</strong></p><p>Jídla jsou připravována ze sezónních surovin a mohou se měnit podle dostupnosti.</p><p><strong>Příklady nejsou závazné. Pět finálních jídel bude oznámeno před turnajem.</strong></p></section></div><p class="lunch-payment">Platba u turnajového baru: hotově v CHF nebo kartou.</p></div>`,
  hu:`<div class="lunch-overview"><section class="lunch-intro-card"><p>Az ISDO 2027-en a <strong>Boulangerie Chabloz-Roten</strong> készíti a szendvicseket, a <strong>The Meal</strong> pedig a meleg ételeket.</p><p>Mindkét menü 1 főételt, 1 italt, chipset, csokoládét és gyümölcsöt tartalmaz.</p></section><div class="lunch-offers-grid"><section class="lunch-offer"><div class="lunch-offer-head"><div><span class="lunch-partner">Boulangerie Chabloz-Roten</span><h3>Szendvics menü</h3></div><span class="lunch-price">CHF 10.–</span></div></section><section class="lunch-offer lunch-offer-hot"><div class="lunch-offer-head"><div><span class="lunch-partner">The Meal</span><h3>Meleg étel</h3></div><span class="lunch-price">CHF 15.–</span></div><p><strong>Öt meleg étel:</strong> 2 csirke, 1 sertés, 1 hal és 1 vegetáriánus.</p><p><strong>Ugyanaz az öt étel lesz elérhető az egész hétvégén.</strong></p><p>Az ételek szezonális alapanyagokból készülnek, és a rendelkezésre állás szerint változhatnak.</p><p><strong>A példák nem kötelező érvényűek. Az öt végleges ételt a verseny előtt közöljük.</strong></p></section></div><p class="lunch-payment">Fizetés a verseny büféjénél: készpénzben CHF-ben vagy kártyával.</p></div>`
 };
+document.addEventListener('DOMContentLoaded',init);
+async function init(){
+ try{
+  const qs=await Promise.all([
+   db.from('clubs').select('id,name,country,active').eq('active',true).order('name'),
+   db.from('categories').select('id,name'),
+   db.from('teams').select('id,managing_club_id,category_id,display_name,active').eq('active',true),
+   db.from('team_origin_club_access').select('team_id,origin_club_id'),
+   db.from('meal_days').select('id,name,event_date,price_chf,hot_price_chf,active').eq('active',true).order('event_date'),
+   db.from('sandwich_options').select('id,name,sort_order,active').eq('active',true).order('sort_order'),
+   db.from('legal_documents').select('id,document_type,version,title,content,active').eq('active',true).order('created_at')
+  ]);
+  const bad=qs.find(x=>x.error);
+  if(bad)throw bad.error;
+  [state.clubs,state.categories,state.teams,state.access,state.mealDays,state.sandwichOptions,state.legalDocuments]=qs.map(x=>x.data||[]);
+  bind();
+  renderClubs();
+  renderMeals();
+  renderLegal();
+  applyParticipantType();
+  e.loading.classList.add('hidden');
+  e.form.classList.remove('hidden');
+  updateStep();
+ }catch(err){
+  console.error(err);
+  e.loading.classList.add('hidden');
+  e.fatal.classList.remove('hidden');
+  e.fatalMessage.textContent='The registration form could not load.';
+ }
+}
+
+function bind(){
+ e.language.onchange=()=>{
+  if(!e.language.value)return;
+  state.lang=e.language.value;
+  localStorage.setItem('isdo_lang',state.lang);
+  document.documentElement.lang=state.lang;
+  applyI18n();
+  renderClubs();
+  resetTeams();
+  if(isPlayer()&&e.origin.value)renderCategories(e.cat1);
+  renderMeals();
+  renderLegal();
+  applyParticipantType();
+  updateStep();
+ };
+ e.type.onchange=applyParticipantType;
+ e.origin.onchange=()=>{
+  resetTeams();
+  if(isPlayer())renderCategories(e.cat1);
+ };
+ e.cat1.onchange=()=>{
+  renderTeams(e.team1,e.cat1.value);
+  if(e.toggle2.checked){
+   renderCategories(e.cat2,e.cat1.value);
+   e.team2.innerHTML=`<option value="">${T('selectTeam')}</option>`;
+   e.team2.disabled=true;
+  }
+ };
+ e.toggle2.onchange=()=>{
+  e.block2.classList.toggle('hidden',!e.toggle2.checked);
+  if(e.toggle2.checked){
+   renderCategories(e.cat2,e.cat1.value);
+  }else{
+   e.cat2.value='';
+   e.team2.innerHTML=`<option value="">${T('selectTeam')}</option>`;
+   e.team2.disabled=true;
+  }
+ };
+ e.cat2.onchange=()=>renderTeams(e.team2,e.cat2.value);
+ e.next.onclick=()=>{
+  if(!validateStep())return;
+  if(state.step<6){
+   state.step++;
+   if(state.step===6)renderReview();
+   updateStep();
+   scrollTo({top:0,behavior:'smooth'});
+  }
+ };
+ e.back.onclick=()=>{
+  if(state.step>1){
+   state.step--;
+   updateStep();
+   scrollTo({top:0,behavior:'smooth'});
+  }
+ };
+ e.form.onsubmit=submitForm;
+ if(e.copyEditLink)e.copyEditLink.onclick=copyPrivateLink;
+}
+
 function applyI18n(){document.querySelectorAll('[data-i18n]').forEach(el=>{const v=T(el.dataset.i18n);if(v!==undefined)el.textContent=v});e.progressSections.textContent=T('progress');e.lunchInfo.innerHTML=MEAL_INFO[state.lang]||MEAL_INFO.en}
 function isPlayer(){return e.type.value==='player'}function isReferee(){return e.type.value==='referee'}
 function applyParticipantType(){const player=isPlayer(),referee=isReferee();e.jerseyField.classList.toggle('hidden',!player);e.playerTeamsBlock.classList.toggle('hidden',!player);e.refereeTeamBlock.classList.toggle('hidden',!referee);e.originField.classList.toggle('hidden',referee);e.origin.required=!referee;if(player){e.clubTeamsTitle.textContent=T('clubTeams');e.clubTeamsDescription.textContent=T('clubTeamsDesc');e.originClubLabel.innerHTML=T('clubOrigin')+' <em>*</em>'}else if(referee){e.clubTeamsTitle.textContent=T('teamOnly');e.clubTeamsDescription.textContent=T('refereeDesc');e.origin.value=''}else{e.clubTeamsTitle.textContent=T('club');e.clubTeamsDescription.textContent=T('clubComing');e.originClubLabel.innerHTML=T('club')+' <em>*</em>'}e.cat1.required=player;e.team1.required=player;if(!player){e.jersey.value='';e.toggle2.checked=false;e.block2.classList.add('hidden');resetTeams()}else if(e.origin.value){renderCategories(e.cat1)}}
