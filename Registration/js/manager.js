@@ -15,17 +15,17 @@ hu:{managerPortal:"Manager Portál",language:"Nyelv",signInHelp:"Jelentkezz be a
 function t(k){return T[lang]?.[k]||T.en[k]||k}
 
 const MANAGER_HOT_LABELS={
- en:{chicken:"Chicken",pork:"Pork",fish:"Fish",vegetarian:"Vegetarian",category:"Hot meal category",select:"Select a category"},
- fr:{chicken:"Poulet",pork:"Porc",fish:"Poisson",vegetarian:"Végétarien",category:"Catégorie du repas chaud",select:"Sélectionnez une catégorie"},
- de:{chicken:"Hähnchen",pork:"Schwein",fish:"Fisch",vegetarian:"Vegetarisch",category:"Kategorie der warmen Mahlzeit",select:"Kategorie wählen"},
- nl:{chicken:"Kip",pork:"Varken",fish:"Vis",vegetarian:"Vegetarisch",category:"Categorie warme maaltijd",select:"Selecteer een categorie"},
- es:{chicken:"Pollo",pork:"Cerdo",fish:"Pescado",vegetarian:"Vegetariano",category:"Categoría de comida caliente",select:"Selecciona una categoría"},
- it:{chicken:"Pollo",pork:"Maiale",fish:"Pesce",vegetarian:"Vegetariano",category:"Categoria del pasto caldo",select:"Seleziona una categoria"},
- cs:{chicken:"Kuře",pork:"Vepřové",fish:"Ryby",vegetarian:"Vegetariánské",category:"Kategorie teplého jídla",select:"Vyberte kategorii"},
- hu:{chicken:"Csirke",pork:"Sertés",fish:"Hal",vegetarian:"Vegetáriánus",category:"Meleg étel kategóriája",select:"Válassz kategóriát"}
+ en:{chicken_1:"Chicken 1",chicken_2:"Chicken 2",pork:"Pork",fish:"Fish",vegetarian:"Vegetarian",category:"Hot meal choice",select:"Select a hot meal"},
+ fr:{chicken_1:"Poulet 1",chicken_2:"Poulet 2",pork:"Porc",fish:"Poisson",vegetarian:"Végétarien",category:"Choix du repas chaud",select:"Choisissez un repas chaud"},
+ de:{chicken_1:"Hähnchen 1",chicken_2:"Hähnchen 2",pork:"Schwein",fish:"Fisch",vegetarian:"Vegetarisch",category:"Warmes Gericht",select:"Warmes Gericht wählen"},
+ nl:{chicken_1:"Kip 1",chicken_2:"Kip 2",pork:"Varken",fish:"Vis",vegetarian:"Vegetarisch",category:"Keuze warme maaltijd",select:"Kies een warme maaltijd"},
+ es:{chicken_1:"Pollo 1",chicken_2:"Pollo 2",pork:"Cerdo",fish:"Pescado",vegetarian:"Vegetariano",category:"Elección de comida caliente",select:"Elige una comida caliente"},
+ it:{chicken_1:"Pollo 1",chicken_2:"Pollo 2",pork:"Maiale",fish:"Pesce",vegetarian:"Vegetariano",category:"Scelta pasto caldo",select:"Scegli un pasto caldo"},
+ cs:{chicken_1:"Kuře 1",chicken_2:"Kuře 2",pork:"Vepřové",fish:"Ryby",vegetarian:"Vegetariánské",category:"Výběr teplého jídla",select:"Vyberte teplé jídlo"},
+ hu:{chicken_1:"Csirke 1",chicken_2:"Csirke 2",pork:"Sertés",fish:"Hal",vegetarian:"Vegetáriánus",category:"Meleg étel választása",select:"Válassz meleg ételt"}
 };
 function managerHotLabel(v){return(MANAGER_HOT_LABELS[lang]||MANAGER_HOT_LABELS.en)[v]||v}
-function normalizeHotCategory(v){return v==="beef_pork"?"pork":v==="fish_seafood"?"fish":v}
+function normalizeHotCategory(v){return v==="chicken"?"chicken_1":v==="beef_pork"?"pork":v==="fish_seafood"?"fish":v}
 
 function catLabel(c){return c==="Men"?t("catMen"):c==="Women"?t("catWomen"):c==="Mixed"?t("catMixed"):c}
 function setLang(v){lang=T[v]?v:"en";localStorage.setItem("isdo_manager_lang",lang);document.documentElement.lang=lang;["loginLanguage","dashboardLanguage"].forEach(id=>{if($(id))$(id).value=lang});document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));if(currentData)renderAll()}
@@ -126,7 +126,7 @@ function openParticipantEdit(id){editingParticipant=currentData.participants.fin
 function prefOptions(selected=''){
  const labels=MANAGER_HOT_LABELS[lang]||MANAGER_HOT_LABELS.en;
  return `<option value="">${esc(labels.select)}</option>`+
-  ["chicken","pork","fish","vegetarian"].map(v=>`<option value="${v}" ${v===normalizeHotCategory(selected)?"selected":""}>${esc(labels[v])}</option>`).join("")
+  ["chicken_1","chicken_2","pork","fish","vegetarian"].map(v=>`<option value="${v}" ${v===normalizeHotCategory(selected)?"selected":""}>${esc(labels[v])}</option>`).join("")
 }
 
 function renderParticipantMeals(p){

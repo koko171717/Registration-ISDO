@@ -7,7 +7,7 @@ async function validateMeals(meals){
   select("sandwich_options","select=id,active&active=eq.true")
  ]);
  if(meals.length!==days.length)throw bad("Please choose a meal option for every active day.");
- const validDays=new Set(days.map(x=>x.id)),validSandwiches=new Set(sandwiches.map(x=>x.id)),validHot=new Set(["chicken","pork","fish","vegetarian"]),seen=new Set(),normalized=[];
+ const validDays=new Set(days.map(x=>x.id)),validSandwiches=new Set(sandwiches.map(x=>x.id)),validHot=new Set(["chicken_1","chicken_2","pork","fish","vegetarian"]),seen=new Set(),normalized=[];
  for(const meal of meals){
   if(!validDays.has(meal.meal_day_id)||seen.has(meal.meal_day_id))throw bad("Invalid meal day.");
   seen.add(meal.meal_day_id);
@@ -18,7 +18,7 @@ async function validateMeals(meals){
    normalized.push({meal_day_id:meal.meal_day_id,meal_type:"sandwich",sandwich_option_id:meal.sandwich_option_id,hot_meal_option_id:null,hot_preference_1:null,hot_preference_2:null,ordered:true});continue
   }
   if(type==="hot"){
-   if(!validHot.has(meal.hot_preference_1)||meal.hot_preference_2)throw bad("Please choose one valid hot-meal category.");
+   if(!validHot.has(meal.hot_preference_1)||meal.hot_preference_2)throw bad("Please choose one valid hot-meal choice.");
    normalized.push({meal_day_id:meal.meal_day_id,meal_type:"hot",sandwich_option_id:null,hot_meal_option_id:null,hot_preference_1:meal.hot_preference_1,hot_preference_2:null,ordered:true});continue
   }
   throw bad("Invalid meal type.")

@@ -13,7 +13,7 @@ async function managerScope(u){
  if(!ids.length)throw E(403,"No club assigned.");return{admin,ids}
 }
 function validateMeals(meals,days,sands){
- const vd=new Set(days.map(x=>x.id)),vs=new Set(sands.map(x=>x.id)),cats=new Set(["chicken","pork","fish","vegetarian"]),out=[];
+ const vd=new Set(days.map(x=>x.id)),vs=new Set(sands.map(x=>x.id)),cats=new Set(["chicken_1","chicken_2","pork","fish","vegetarian"]),out=[];
  if(!Array.isArray(meals)||meals.length!==days.length)throw E(400,"Please choose a meal option for every day.");
  for(const m of meals){
   if(!vd.has(m.meal_day_id))throw E(400,"Invalid meal day.");
@@ -23,7 +23,7 @@ function validateMeals(meals,days,sands){
    if(!vs.has(m.sandwich_option_id))throw E(400,"Invalid sandwich.");
    out.push({meal_day_id:m.meal_day_id,meal_type:"sandwich",sandwich_option_id:m.sandwich_option_id,hot_meal_option_id:null,hot_preference_1:null,hot_preference_2:null,ordered:true})
   }else if(type==="hot"){
-   if(!cats.has(m.hot_preference_1)||m.hot_preference_2)throw E(400,"Please choose one valid hot-meal category.");
+   if(!cats.has(m.hot_preference_1)||m.hot_preference_2)throw E(400,"Please choose one valid hot-meal choice.");
    out.push({meal_day_id:m.meal_day_id,meal_type:"hot",sandwich_option_id:null,hot_meal_option_id:null,hot_preference_1:m.hot_preference_1,hot_preference_2:null,ordered:true})
   }else throw E(400,"Invalid meal type.")
  }
